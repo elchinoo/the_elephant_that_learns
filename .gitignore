@@ -1,0 +1,16 @@
+# OS / editor cruft
+.DS_Store
+
+# Python virtual environments and generated artefacts (per-project .gitignore
+# files also cover these; this is a repo-wide safety net).
+**/.venv/
+**/__pycache__/
+*.py[cod]
+**/.ruff_cache/
+**/.pytest_cache/
+
+# Generated demo/lab output (charts are recreated on every run)
+**/output/
+
+# Stray archive (not part of the project)
+postgres_ml_project.zip

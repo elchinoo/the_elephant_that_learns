@@ -1,0 +1,65 @@
+# ===========================================================================
+# The Elephant That Learns — LIVE LAB: PostgreSQL service.
+#
+# This brings up a throwaway PostgreSQL tuned for the lab. Everything the ML
+# pipeline needs is configured here so you never have to touch postgresql.conf
+# by hand:
+#
+#   * track_io_timing = on        -> populates blk_read_time / blk_write_time,
+#                                    the foundation of the I/O-latency metric.
+#   * pg_stat_statements preloaded -> per-query stats for workload analysis.
+#   * max_connections = 80         -> deliberately modest, so the "connection
+#                                    flood" knob can realistically approach the
+#                                    ceiling and the forecaster can predict the
+#                                    breach in a short live window.
+#
+# Usage:
+#   docker compose up -d        # start (or: make up)
+#   docker compose down -v      # stop and delete the data volume
+# ===========================================================================
+services:
+  postgres:
+    # Built from ./Dockerfile = postgres:16 + the HypoPG extension (hypothetical
+    # indexes), used by the missing-index advisor to rank candidates.
+    build: .
+    image: elephant-lab-pg:16-hypopg
+    container_name: elephant_lab_pg
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    # Docker's default /dev/shm is only 64MB. PostgreSQL uses POSIX shared
+    # memory there for PARALLEL workers — and a parallel VACUUM over the churn
+    # table's several indexes needs more than 64MB, which otherwise fails with
+    # "could not resize shared memory segment ... No space left on device".
+    # Bump it so parallel vacuum/queries work under the lab's heavy churn.
+    shm_size: "1gb"
+    ports:
+      # host:container — connect from your machine on localhost:5444 so the lab
+      # never collides with a PostgreSQL you may already run on 5432.
+      - "5444:5432"
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_preload_libraries=pg_stat_statements"
+      - "-c"
+      - "track_io_timing=on"
+      - "-c"
+      - "max_connections=80"
+      - "-c"
+      - "pg_stat_statements.track=all"
+      # Keep the shared buffer small so I/O actually hits "disk" (the page
+      # cache) under load — makes the I/O-latency signal move in the demo.
+      - "-c"
+      - "shared_buffers=128MB"
+    healthcheck:
+      # `make up` waits on this so the bootstrap doesn't race the server start.
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - lab_pgdata:/var/lib/postgresql/data
+
+volumes:
+  lab_pgdata:

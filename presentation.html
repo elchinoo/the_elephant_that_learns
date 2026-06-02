@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>The Elephant That Learns — Charly Batista</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css" id="theme">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+
+<style>
+  :root {
+    --accent: #e0a83b;
+    --accent2: #4ade80;
+    --warn: #f87171;
+    --muted: #94a3b8;
+    --text: #e2e8f0;
+    --bg-grad: linear-gradient(160deg, #0f172a 0%, #020617 100%);
+  }
+  .reveal { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; font-size: 26px; }
+  .reveal .slides section {
+    background: var(--bg-grad);
+    color: var(--text);
+    text-align: left;
+    padding: 36px 56px 64px 56px;
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+    color: var(--accent);
+    text-transform: none;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+    margin: 0 0 0.5em 0;
+  }
+  .reveal h1 { font-size: 1.7em; line-height: 1.15; }
+  .reveal h2 { font-size: 1.25em; line-height: 1.2; }
+  .reveal h3 { font-size: 1em; }
+  .reveal p, .reveal li { color: var(--text); line-height: 1.45; font-size: 0.82em; }
+  .reveal ul, .reveal ol { margin: 0 0 0.4em 1.1em; }
+  .reveal li { margin: 0.22em 0; }
+  .reveal strong { color: var(--accent2); font-weight: 600; }
+  .reveal em { color: #fcd34d; font-style: normal; }
+  .reveal blockquote {
+    border-left: 4px solid var(--accent);
+    background: rgba(224, 168, 59, 0.06);
+    padding: 0.5em 0.8em;
+    margin: 0.4em 0;
+    max-width: 100%;
+    color: #fde68a;
+    font-size: 0.82em;
+    font-style: normal;
+  }
+  .reveal code {
+    background: #0b1220;
+    color: #93c5fd;
+    border-radius: 4px;
+    padding: 0.05em 0.3em;
+    font-size: 0.92em;
+  }
+  .reveal pre {
+    width: 100%;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 0.4em 0;
+  }
+  .reveal pre code {
+    font-size: 0.65em;
+    line-height: 1.45;
+    padding: 14px 18px;
+    max-height: 360px;
+  }
+  .reveal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78em;
+    margin: 0.2em 0;
+  }
+  .reveal table th, .reveal table td {
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 12px;
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.35;
+  }
+  .reveal table th {
+    color: var(--accent);
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+  }
+  .grid img {
+    max-width: 100%;
+    max-height: 540px;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .pill {
+    display: inline-block;
+    background: rgba(224, 168, 59, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(224, 168, 59, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.55em;
+    margin-bottom: 14px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    align-self: flex-start;
+  }
+  .pill.warn { color: var(--warn); border-color: rgba(248,113,113,0.35); background: rgba(248,113,113,0.08); }
+  .pill.ok   { color: var(--accent2); border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.08); }
+  .footer {
+    position: absolute;
+    bottom: 16px;
+    left: 56px;
+    right: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.5em;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .footer img { height: 20px; opacity: 0.85; }
+
+  .title-slide {
+    background: radial-gradient(circle at 70% 30%, #1e293b 0%, #020617 75%) !important;
+  }
+  .title-slide h1 { font-size: 2.4em; line-height: 1.05; margin-bottom: 0.3em; }
+  .title-slide .subtitle { color: #cbd5e1; font-weight: 400; font-size: 1em; margin-bottom: 1.5em; }
+  .title-slide .who { display: flex; align-items: center; gap: 22px; }
+  .title-slide .who img.profile {
+    width: 90px; height: 90px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--accent);
+  }
+  .title-slide .who .meta { font-size: 0.8em; color: #cbd5e1; }
+  .title-slide .who .meta strong { color: var(--accent); }
+
+  .closing { text-align: center !important; }
+  .closing h1 { font-size: 2.4em; }
+  .closing .sub { color: #cbd5e1; font-size: 0.95em; }
+
+  .section-divider .label {
+    color: var(--muted);
+    font-size: 0.6em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-divider h1 {
+    font-size: 1.9em;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .section-divider h1 span { color: var(--accent); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .card h3 { margin: 0 0 6px 0; color: var(--accent); font-size: 0.92em; }
+  .card p, .card li { font-size: 0.8em; margin: 0.15em 0; }
+
+  ul.plain { list-style: none; padding-left: 0; }
+  ul.plain li::before { content: "— "; color: var(--muted); }
+
+  .small { font-size: 0.72em; color: var(--muted); margin-top: 0.6em; }
+
+  .title-slide { justify-content: center !important; }
+  .closing { justify-content: center !important; align-items: center; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- TITLE -->
+<section class="title-slide">
+  <span class="pill">PGConf.DE 2026</span>
+  <h1>The Elephant That Learns</h1>
+  <div class="subtitle">Practical Machine Learning for PostgreSQL Optimization</div>
+  <div class="who" style="width: 300px;">
+    <img class="profile" src="pictures/profile.jpg" alt="Charly Batista" />
+    <div class="meta">
+      <strong>Charly Batista</strong><br/>
+      Principal Solutions Engineer · EDB
+    </div>
+  </div>
+  <div class="footer">
+    <span>charly.batista@enterprisedb.com</span>
+    <img src="logos/edb_logo.png" alt="EDB" />
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">About</span>
+      <h2>About me</h2>
+      <ul class="plain">
+        <li>20+ years working with relational and distributed databases</li>
+        <li>Focus areas: performance, replication, observability, proxies</li>
+        <li>Based between Brazil and China; </li>
+        <li>Speaker at FOSDEM, FOSSASIA, PGConf, and wherever there is a PG Logo ;)</li>
+        <li>Guest lecturer in Brazilian universities</li>
+      </ul>
+    </div>
+    <div style="text-align:center">
+      <img src="pictures/profile.jpg" alt="Charly Batista" style="width: 260px; height: 560px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent);" />
+    </div>
+  </div>
+  <div class="footer"><span>About</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- CONTEXT -->
+<section>
+  <span class="pill">Context</span>
+  <h2>The problem with monitoring at scale</h2>
+  <ul>
+    <li>Telemetry volume has grown faster than human capacity to interpret it</li>
+    <li>Static thresholds produce alert fatigue and miss correlated drift</li>
+    <li>Many incidents are visible in the data hours before alerts trigger</li>
+    <li>Workload diversity makes "one config fits all" tuning ineffective</li>
+  </ul>
+  <p class="small">This talk covers practical ML techniques that complement existing PostgreSQL monitoring and tuning workflows.</p>
+  <div class="footer"><span>Context</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SCOPE -->
+<section>
+  <span class="pill">Scope</span>
+  <h2>What this talk covers</h2>
+  <ul>
+    <li>Mapping PostgreSQL telemetry to suitable ML problem classes</li>
+    <li>Anomaly detection on I/O latency: Isolation Forest and Autoencoder</li>
+    <li>Predictive tuning: index recommendations and workload forecasting</li>
+    <li>Reference architecture using open-source components</li>
+    <li>A staged adoption model with human-in-the-loop controls</li>
+    <li>Where all this started?</li>
+  </ul>
+
+  <div><img src="pictures/article.png" width="500px" /></div>
+  <p class="small">Out of scope: deep ML internals, training infrastructure, vendor-specific tooling.</p>
+  <div class="footer"><span>Scope</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- AGENDA -->
+<section>
+  <span class="pill">Agenda</span>
+  <h2>Agenda</h2>
+  <div class="two-col">
+    <div class="card"><h3>1. Limits of traditional monitoring</h3></div>
+    <div class="card"><h3>2. Mapping PG signals to ML tasks</h3></div>
+    <div class="card"><h3>3. Anomaly detection dive</h3></div>
+    <div class="card"><h3>4. Predictive tuning</h3></div>
+    <div class="card"><h3>5. Architecture and tooling</h3></div>
+    <div class="card"><h3>6. Adoption roadmap</h3></div>
+  </div>
+  <div class="footer"><span>Agenda</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SECTION 1 -->
+<section class="section-divider">
+  <div class="label">Section 1</div>
+  <h1>Limits of <span>traditional monitoring</span></h1>
+  <div class="footer"><span>Section 1</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill warn">Limitation</span>
+  <h2>Static thresholds are insufficient</h2>
+  <ul>
+    <li>Thresholds like <code>cpu &gt; 80%</code> ignore workload context and seasonality</li>
+    <li>They tend to fire after the user-visible impact has begun</li>
+    <li>Tuning thresholds per environment scales poorly with fleet size</li>
+    <li>Multi-signal correlations are not expressible as single-metric rules</li>
+  </ul>
+  <p class="small">Thresholds remain useful as a safety net; they are not sufficient as the primary detection mechanism.</p>
+  <div class="footer"><span>1 · Limits of monitoring</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill warn">Limitation</span>
+  <h2>High dimensionality exceeds manual analysis</h2>
+  <p>A single PostgreSQL instance routinely emits dozens of correlated time series:</p>
+  <div class="two-col">
+    <div class="card"><h3>Storage and I/O</h3><p><code>blk_read_time</code>, <code>heap_blks_read</code>, bgwriter activity, checkpoint timing</p></div>
+    <div class="card"><h3>Concurrency</h3><p>locks, wait events, active backends, deadlocks</p></div>
+    <div class="card"><h3>Workload</h3><p>query latency, plan changes, <code>pg_stat_statements</code></p></div>
+    <div class="card"><h3>Maintenance</h3><p>WAL volume, autovacuum activity, dead tuples, bloat</p></div>
+  </div>
+  <p class="small" style="margin-top:14px">Manual correlation across these dimensions is not practical at incident speed.</p>
+  <div class="footer"><span>1 · Limits of monitoring</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Position</span>
+  <h2>ML as a complement, not a replacement</h2>
+  <ul>
+    <li>ML augments the DBA by quantifying drift, uncertainty, and correlation</li>
+    <li>It is most effective on signals where humans are slow: high-dimensional, low-amplitude, slow-onset</li>
+    <li>Decisions and remediation remain a DBA responsibility</li>
+  </ul>
+  <div class="footer"><span>1 · Limits of monitoring</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SECTION 2 -->
+<section class="section-divider">
+  <div class="label">Section 2</div>
+  <h1>Mapping PostgreSQL signals to <span>ML tasks</span></h1>
+  <div class="footer"><span>Section 2</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Mapping</span>
+  <h2>Three problem classes</h2>
+  <table>
+    <thead>
+      <tr><th>Problem class</th><th>Typical PG inputs</th><th>Operational question</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Time-series forecasting</td>
+        <td>WAL volume, connections, latency, I/O saturation</td>
+        <td>What is the expected load and resource usage in the next N hours?</td>
+      </tr>
+      <tr>
+        <td>Anomaly detection</td>
+        <td>I/O latency, dead tuples, bgwriter, CPU, memory</td>
+        <td>Is the current state statistically consistent with normal behavior?</td>
+      </tr>
+      <tr>
+        <td>Clustering</td>
+        <td><code>pg_stat_statements</code> normalized fingerprints</td>
+        <td>Which workload patterns dominate cost, and which to tune first?</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="footer"><span>2 · PG signals → ML tasks</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Selection guidance</span>
+  <h2>Choosing the right tool</h2>
+  <ul>
+    <li>Use <strong>forecasting</strong> when planning windows and capacity matter</li>
+    <li>Use <strong>anomaly detection</strong> when state validity matters in real time</li>
+    <li>Use <strong>clustering</strong> when workload composition is unclear or evolving</li>
+    <li>Combine all three in a single pipeline; their outputs reinforce each other</li>
+  </ul>
+  <div class="footer"><span>2 · PG signals → ML tasks</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SECTION 3 -->
+<section class="section-divider">
+  <div class="label">Section 3</div>
+  <h1>Anomaly detection <span>dive</span></h1>
+  <div class="footer"><span>Section 3</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Case</span>
+  <h2>Detecting index bloat and vacuum lag</h2>
+  <ul>
+    <li>Both manifest as gradual increases in page-read latency for unchanged queries</li>
+    <li>Static thresholds typically detect them only after user impact</li>
+    <li>The signal is statistical drift, not a single threshold breach</li>
+  </ul>
+  <p class="small">The remainder of this section uses page-read latency as the worked example.</p>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Prerequisite</span>
+  <h2>Enable I/O timing</h2>
+<pre><code class="language-sql" data-trim style="font-size: 20px;">
+ALTER SYSTEM SET track_io_timing = on;
+SELECT pg_reload_conf();
+</code></pre>
+  <p>Sources used as inputs:</p>
+  <ul class="plain">
+    <li><code>pg_stat_database</code> — block read time and counts</li>
+    <li><code>pg_stat_bgwriter</code> — checkpoint and writer activity</li>
+    <li>host-level <code>iostat</code> — device latency and saturation</li>
+  </ul>
+  <p class="small">Overhead of <code>track_io_timing</code> should be measured per platform; it is generally low on modern systems with reliable clock sources.</p>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Feature</span>
+  <h2>Derived metric</h2>
+<pre><code class="language-text" data-trim style="font-size: 15px;">
+avg_read_latency = Δ(blk_read_time) / Δ(heap_blks_read)
+</code></pre>
+  <ul>
+    <li>Computed over fixed windows (for example, 1-minute deltas)</li>
+    <li>Combined with workload features: TPS, active backends, cache hit ratio</li>
+    <li>Normalized per database and per time-of-day before model input</li>
+  </ul>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Model A</span>
+      <h2>Isolation Forest</h2>
+      <ul>
+        <li>Tree ensemble that isolates points using random splits</li>
+        <li>Anomalous points are isolated with shorter average path lengths</li>
+        <li>Score is inversely proportional to expected path length</li>
+      </ul>
+<pre><code class="language-text" data-trim style="font-size: 15px;">
+score(x) ∝ 1 / E[ path_length(x) ]
+</code></pre>
+      <p class="small">Strengths: low training cost, interpretable, robust to mixed scales.</p>
+    </div>
+    <div><img src="pictures/diag_01.png" alt="Isolation Forest" /></div>
+  </div>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Model B</span>
+      <h2>Autoencoder</h2>
+      <ul>
+        <li>Neural network trained to reconstruct normal multivariate state</li>
+        <li>High reconstruction error indicates inputs the model has not learned</li>
+        <li>Captures non-linear correlations across many features</li>
+      </ul>
+<pre><code class="language-text" data-trim style="font-size: 15px;">
+error(x) = || x − x̂ ||²
+</code></pre>
+      <p class="small">Strengths: contextual sensitivity, suitable for high-cardinality feature spaces.</p>
+    </div>
+    <div><img src="pictures/diag_02.png" alt="Autoencoder" /></div>
+  </div>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Trade-offs</span>
+  <h2>Comparison</h2>
+  <table>
+    <thead><tr><th>Criterion</th><th>Isolation Forest</th><th>Autoencoder</th></tr></thead>
+    <tbody>
+      <tr><td>Training cost</td><td>Low</td><td>Moderate to high</td></tr>
+      <tr><td>Inference cost</td><td>Low</td><td>Moderate</td></tr>
+      <tr><td>Interpretability</td><td>Higher</td><td>Lower</td></tr>
+      <tr><td>Handles non-linear correlations</td><td>Limited</td><td>Yes</td></tr>
+      <tr><td>Recommended initial deployment</td><td>Yes</td><td>After baseline is validated</td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:14px">A pragmatic path: deploy Isolation Forest in advisory mode, then evaluate Autoencoder on the same feature stream.</p>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Result</span>
+      <h2>Vacuum lag detected as drift</h2>
+      <ul>
+        <li>The model learns the normal seasonal envelope of read latency</li>
+        <li>A widening gap between observed and expected latency emerges before threshold breach</li>
+        <li>The drift correlates with rising dead tuple counts and autovacuum backlog</li>
+      </ul>
+      <p class="small">Operational benefit: an earlier window for <code>VACUUM ANALYZE</code> or <code>REINDEX CONCURRENTLY</code> scheduling, reducing the chance of foreground impact.</p>
+    </div>
+    <div><img src="pictures/diag_03.png" alt="Anomaly graph" /></div>
+  </div>
+  <div class="footer"><span>3 · Anomaly detection</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SECTION 4 -->
+<section class="section-divider">
+  <div class="label">Section 4</div>
+  <h1>Predictive tuning</h1>
+  <div class="footer"><span>Section 4</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Premise</span>
+  <h2>Configuration is workload-dependent</h2>
+  <ul>
+    <li>Static rules of thumb (for example <code>shared_buffers = 25% RAM</code>) are starting points, not optima</li>
+    <li>Working set, concurrency, and access patterns vary by workload phase</li>
+    <li>ML can model the relationship between configuration, workload, and observed performance</li>
+  </ul>
+  <p class="small">The goal is not autonomous reconfiguration; it is producing better candidate settings for human review.</p>
+  <div class="footer"><span>4 · Predictive tuning</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Indexing</span>
+      <h2>Predicate-aware index recommendations</h2>
+      <ul>
+        <li>Inputs: <code>pg_stat_statements</code> predicates, column distributions, correlations</li>
+        <li>BRIN candidates surface where data is naturally ordered and queries are range-bound</li>
+        <li>Partial index candidates surface from highly selective, recurring predicates</li>
+      </ul>
+<pre><code class="language-sql" data-trim style="font-size: 15px;">
+CREATE INDEX events_created_at_brin
+  ON events USING BRIN (created_at);
+
+CREATE INDEX orders_active_priority
+  ON orders (dynamic_priority)
+  WHERE status = 'active';
+</code></pre>
+    </div>
+    <div><img src="pictures/diag_04.png" alt="Smart indexing" /></div>
+  </div>
+  <div class="footer"><span>4 · Predictive tuning</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Indexing</span>
+      <h2>Identifying low-utility indexes</h2>
+      <ul>
+        <li>Inputs: <code>pg_stat_user_indexes</code>, <code>pg_stat_user_tables</code>, write rates</li>
+        <li>Cluster indexes by read utility and write maintenance cost</li>
+        <li>High-cost, low-utility indexes are removal candidates with measurable write benefit</li>
+      </ul>
+      <p class="small">Recommendations should be reviewed for query plan dependencies before any drop is executed.</p>
+    </div>
+    <div><img src="pictures/diag_05.png" alt="Index overkill" /></div>
+  </div>
+  <div class="footer"><span>4 · Predictive tuning</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Forecasting</span>
+      <h2>Workload forecasting</h2>
+      <ul>
+        <li>Inputs: CPU, latency, active connections, WAL volume, I/O saturation</li>
+        <li>Prophet handles strong seasonality and missing data well</li>
+        <li>LSTM captures non-linear, sequence-dependent dynamics</li>
+        <li>Ensembles improve robustness against single-model bias</li>
+      </ul>
+      <p class="small">Outputs feed scaling, parameter pre-warming, and maintenance scheduling decisions.</p>
+    </div>
+    <div><img src="pictures/diag_06.png" alt="Workload forecasting" /></div>
+  </div>
+  <div class="footer"><span>4 · Predictive tuning</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SECTION 5 -->
+<section class="section-divider">
+  <div class="label">Section 5</div>
+  <h1>Architecture and <span>tooling</span></h1>
+  <div class="footer"><span>Section 5</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Reference stack</span>
+      <h2>Data and inference pipeline</h2>
+      <ul>
+        <li><strong>Collector</strong>: <code>postgres_exporter</code> or a custom collector in Go</li>
+        <li><strong>Storage</strong>: Prometheus or a PostgreSQL-based time-series extension</li>
+        <li><strong>Inference</strong>: Python with <code>scikit-learn</code> or PyTorch; PL/Python where appropriate</li>
+        <li><strong>Delivery</strong>: SQL views and existing alerting channels</li>
+      </ul>
+      <p class="small">Inference runs out of band; only lightweight outputs flow back to the operational path.</p>
+    </div>
+    <div><img src="pictures/diag_07.png" alt="Architecture" /></div>
+  </div>
+  <div class="footer"><span>5 · Architecture and tooling</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Design choice</span>
+  <h2>Storing telemetry inside PostgreSQL</h2>
+  <ul>
+    <li>Time-series extensions for PostgreSQL provide retention, compression, and downsampling natively</li>
+    <li>Recommendations and predictions are queryable via standard SQL</li>
+    <li>Reduces tool fragmentation for teams already operating PostgreSQL</li>
+    <li>Simplifies access control, audit, and backup integration</li>
+  </ul>
+  <div class="footer"><span>5 · Architecture and tooling</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Tooling</span>
+      <h2><code>pg_stats_advisor</code></h2>
+      <ul>
+        <li>Reads <code>pg_stat_statements</code> and database statistics</li>
+        <li>Applies heuristic and clustering rules to surface index candidates</li>
+        <li>Identifies both missing indexes and low-utility ones</li>
+      </ul>
+      <p class="small">Suitable as an entry point: read-only output, no schema modifications without explicit DBA action.</p>
+    </div>
+    <div><img src="pictures/diag_08.png" alt="pg_stats_advisor" /></div>
+  </div>
+  <div class="footer"><span>5 · Architecture and tooling</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<!-- SECTION 6 -->
+<section class="section-divider">
+  <div class="label">Section 6</div>
+  <h1>Adoption <span>roadmap</span></h1>
+  <div class="footer"><span>Section 6</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Phased adoption</span>
+      <h2>Stage delivery to manage risk</h2>
+      <div class="card"><h3>Phase 1 — Observe</h3><p>Anomaly detection and forecasting in advisory mode. No automated actions.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Phase 2 — Advise</h3><p>Recommendations are presented to DBAs with supporting evidence.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Phase 3 — Constrained automation</h3><p>Limited, reversible actions automated behind explicit guardrails.</p></div>
+    </div>
+    <div><img src="pictures/diag_09.png" alt="Adoption roadmap" /></div>
+  </div>
+  <div class="footer"><span>6 · Adoption roadmap</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Operating model</span>
+      <h2>Human-in-the-loop control</h2>
+      <ul>
+        <li>Models produce ranked recommendations with supporting metrics</li>
+        <li>DBAs validate against business and operational context</li>
+        <li>Approved actions are executed through existing change processes</li>
+        <li>Outcomes are fed back into the model for evaluation</li>
+      </ul>
+      <p class="small">This pattern keeps accountability with the operator while reducing time spent on triage.</p>
+    </div>
+    <div><img src="pictures/diag_10.png" alt="Human in the loop" /></div>
+  </div>
+  <div class="footer"><span>6 · Adoption roadmap</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <span class="pill">Risks</span>
+      <h2>Failure modes to plan for</h2>
+      <ul>
+        <li>False positives degrade trust faster than false negatives</li>
+        <li>Concept drift after schema, hardware, or workload changes</li>
+        <li>Model output without supporting evidence is not actionable</li>
+        <li>Feedback loops require disciplined logging of outcomes</li>
+      </ul>
+    </div>
+    <div><img src="pictures/diag_11.png" alt="Self healing Postgres" /></div>
+  </div>
+  <div class="footer"><span>6 · Adoption roadmap</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">Summary</span>
+  <h2>Summary</h2>
+  <ul>
+    <li>Static thresholds remain useful but are not sufficient at modern scale</li>
+    <li>Anomaly detection on I/O latency provides earlier signal than fixed limits</li>
+    <li>Forecasting enables capacity and maintenance planning windows</li>
+    <li>Index recommendations benefit from workload-aware models</li>
+    <li>Adoption should be staged, with DBAs retaining decision authority</li>
+  </ul>
+  <div class="footer"><span>Summary</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section>
+  <span class="pill">References</span>
+  <h2>References and further reading</h2>
+  <ul class="plain">
+    <li>PostgreSQL documentation: <code>pg_stat_database</code>, <code>pg_stat_statements</code>, <code>pg_stat_bgwriter</code></li>
+    <li>Liu, Ting, Zhou — Isolation Forest (ICDM 2008)</li>
+    <li>Hinton, Salakhutdinov — Reducing the dimensionality of data with neural networks (Science, 2006)</li>
+    <li>Taylor, Letham — Forecasting at Scale (Prophet)</li>
+    <li><code>postgres_exporter</code>, <code>pg_stats_advisor</code> — open-source projects</li>
+  </ul>
+  <div class="footer"><span>References</span><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+<section class="closing title-slide">
+  <h1>Questions</h1>
+  <p class="sub">Thank you.</p>
+  <div style="margin-top: 30px; display:flex; align-items:center; justify-content:center; gap: 20px;">
+    <img src="pictures/profile.jpg" alt="Charly Batista" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)" />
+    <div style="text-align:left">
+      <strong style="color: var(--accent)">Charly Batista</strong><br/>
+      <span class="sub">Principal Solutions Engineer · EDB</span>
+    </div>
+  </div>
+  <div class="footer" style="justify-content:center"><img src="logos/edb_logo.png" alt="EDB" /></div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'fade',
+    controls: true,
+    progress: true,
+    width: 1366,
+    height: 800,
+    margin: 0.04,
+    plugins: [ RevealHighlight, RevealNotes ]
+  });
+</script>
+</body>
+</html>

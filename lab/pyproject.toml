@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------------------
+# Project / tooling configuration for the "Elephant That Learns" demo code.
+#
+# We are deliberately commentary-heavy for teaching, which makes the strict
+# 79-character PEP 8 line limit impractical (wrapping every explanatory comment
+# hurts readability more than it helps). So we adopt a 100-character limit --
+# a common, widely-accepted modern choice (black uses 88; many teams use 100).
+#
+# This file configures the Ruff linter/formatter. If you use flake8 instead,
+# the equivalent settings live in setup.cfg.
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+# Allow lines up to 100 characters before flagging E501.
+line-length = 100
+# We target a modern Python that supports `X | None` style type hints.
+target-version = "py310"
+
+[tool.ruff.lint]
+# E402 = "module level import not at top of file". The bin/ scripts and the
+# Streamlit dashboard MUST adjust sys.path before importing the lab package, so
+# we silence E402 there. plots.py imports pyplot after selecting the backend.
+per-file-ignores = { "bin/*.py" = ["E402", "F401"], "dashboard/*.py" = ["E402"], "lab/plots.py" = ["E402"] }
